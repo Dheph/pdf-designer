@@ -47,6 +47,8 @@
     "@pdf-designer/adapter-pdf-lib": "workspace:*"
   },
   "devDependencies": {
+    "@pdf-designer/preview-app": "workspace:*",
+    "@types/node": "18.x",
     "@types/vscode": "^1.85.0",
     "tsup": "^8.3.0"
   }
