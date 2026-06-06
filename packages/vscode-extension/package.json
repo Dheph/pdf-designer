@@ -34,7 +34,7 @@
     }
   },
   "scripts": {
-    "build": "tsup",
+    "build": "tsup --clean",
     "dev": "tsup --watch",
     "clean": "rm -rf dist",
     "lint": "eslint src/",
