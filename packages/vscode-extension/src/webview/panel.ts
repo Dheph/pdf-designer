@@ -26,7 +26,11 @@ export class PdfDesignerPanel {
     this._templateUri = templateUri;
 
     // Set initial HTML
-    this._panel.webview.html = getWebviewContent(this._panel.webview, context.extensionUri);
+    this._panel.webview.html = getWebviewContent(
+      this._panel.webview,
+      context.extensionUri,
+      context.extensionMode === vscode.ExtensionMode.Development
+    );
 
     // Handle messages from the webview
     this._panel.webview.onDidReceiveMessage(

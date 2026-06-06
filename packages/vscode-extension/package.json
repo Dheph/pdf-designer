@@ -34,7 +34,7 @@
     }
   },
   "scripts": {
-    "build": "tsup --clean",
+    "build": "tsup --clean && mkdir -p dist/webview && cp -r ../preview-app/dist/* dist/webview/",
     "dev": "tsup --watch",
     "clean": "rm -rf dist",
     "lint": "eslint src/",
