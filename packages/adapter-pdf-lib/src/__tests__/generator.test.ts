@@ -100,6 +100,35 @@ describe('generatePdfLibCode', () => {
     expect(code).toContain('thickness: 1');
   });
 
+  it('should generate code for an image element', () => {
+    const template: PdfTemplate = {
+      pages: [
+        {
+          width: 595,
+          height: 842,
+          elements: [
+            {
+              id: 'el_img',
+              type: 'image',
+              x: 10,
+              y: 20,
+              width: 100,
+              height: 50,
+              src: 'https://example.com/image.png',
+            },
+          ],
+        },
+      ],
+    };
+
+    const code = generatePdfLibCode(template);
+
+    expect(code).toContain('// Image: https://example.com/image.png');
+    expect(code).toContain('// page.drawImage');
+    expect(code).toContain('//   width: 100,');
+    expect(code).toContain('//   height: 50,');
+  });
+
   it('should handle template variables', () => {
     const template: PdfTemplate = {
       pages: [

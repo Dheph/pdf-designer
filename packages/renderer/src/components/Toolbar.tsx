@@ -1,4 +1,4 @@
-import { createTextElement, createRectElement } from '@pdf-designer/core';
+import { createTextElement, createRectElement, createImageElement, createLineElement } from '@pdf-designer/core';
 import { useEditorStore } from '../store/editor-store';
 
 /**
@@ -25,6 +25,14 @@ export function Toolbar() {
     addElement(createRectElement({ x: 100, y: 100 }));
   };
 
+  const handleAddImage = () => {
+    addElement(createImageElement({ x: 100, y: 100 }));
+  };
+
+  const handleAddLine = () => {
+    addElement(createLineElement({ x: 100, y: 100 }));
+  };
+
   return (
     <div className="toolbar">
       <div className="toolbar-group">
@@ -36,6 +44,14 @@ export function Toolbar() {
         <button className="toolbar-btn" onClick={handleAddRect} title="Add Rectangle (R)">
           <span className="toolbar-icon">▭</span>
           Rect
+        </button>
+        <button className="toolbar-btn" onClick={handleAddImage} title="Add Image (I)">
+          <span className="toolbar-icon">🖼️</span>
+          Image
+        </button>
+        <button className="toolbar-btn" onClick={handleAddLine} title="Add Line (L)">
+          <span className="toolbar-icon">╱</span>
+          Line
         </button>
       </div>
 

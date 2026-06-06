@@ -1,4 +1,4 @@
-import type { PdfElement, TextElement, RectElement } from '@pdf-designer/core';
+import type { PdfElement, TextElement, RectElement, ImageElement, LineElement } from '@pdf-designer/core';
 import { useEditorStore } from '../store/editor-store';
 
 /**
@@ -80,6 +80,8 @@ export function Inspector() {
       {/* Type-specific properties */}
       {element.type === 'text' && <TextInspector element={element} onUpdate={update} />}
       {element.type === 'rect' && <RectInspector element={element} onUpdate={update} />}
+      {element.type === 'image' && <ImageInspector element={element} onUpdate={update} />}
+      {element.type === 'line' && <LineInspector element={element} onUpdate={update} />}
     </div>
   );
 }
@@ -217,6 +219,106 @@ function RectInspector({
             onChange={(e) => onUpdate({ borderWidth: Number(e.target.value) })}
             min={0}
             max={20}
+          />
+        </div>
+      </div>
+    </>
+  );
+}
+
+function ImageInspector({
+  element,
+  onUpdate,
+}: {
+  element: ImageElement;
+  onUpdate: (u: Partial<ImageElement>) => void;
+}) {
+  return (
+    <>
+      <div className="inspector-section">
+        <div className="inspector-section-title">Dimensions</div>
+        <div className="inspector-row">
+          <label>Width</label>
+          <input
+            type="number"
+            value={Math.round(element.width)}
+            onChange={(e) => onUpdate({ width: Number(e.target.value) })}
+            min={1}
+          />
+        </div>
+        <div className="inspector-row">
+          <label>Height</label>
+          <input
+            type="number"
+            value={Math.round(element.height)}
+            onChange={(e) => onUpdate({ height: Number(e.target.value) })}
+            min={1}
+          />
+        </div>
+      </div>
+      <div className="inspector-section">
+        <div className="inspector-section-title">Image Source</div>
+        <div className="inspector-row">
+          <label>URL / Path</label>
+          <input
+            type="text"
+            value={element.src || ''}
+            onChange={(e) => onUpdate({ src: e.target.value })}
+            placeholder="https://..."
+          />
+        </div>
+      </div>
+    </>
+  );
+}
+
+function LineInspector({
+  element,
+  onUpdate,
+}: {
+  element: LineElement;
+  onUpdate: (u: Partial<LineElement>) => void;
+}) {
+  return (
+    <>
+      <div className="inspector-section">
+        <div className="inspector-section-title">Coordinates</div>
+        <div className="inspector-row">
+          <label>End X</label>
+          <input
+            type="number"
+            value={Math.round(element.endX)}
+            onChange={(e) => onUpdate({ endX: Number(e.target.value) })}
+          />
+        </div>
+        <div className="inspector-row">
+          <label>End Y</label>
+          <input
+            type="number"
+            value={Math.round(element.endY)}
+            onChange={(e) => onUpdate({ endY: Number(e.target.value) })}
+          />
+        </div>
+      </div>
+
+      <div className="inspector-section">
+        <div className="inspector-section-title">Style</div>
+        <div className="inspector-row">
+          <label>Stroke</label>
+          <input
+            type="color"
+            value={element.strokeColor ?? '#000000'}
+            onChange={(e) => onUpdate({ strokeColor: e.target.value })}
+          />
+        </div>
+        <div className="inspector-row">
+          <label>Width</label>
+          <input
+            type="number"
+            value={element.strokeWidth ?? 1}
+            onChange={(e) => onUpdate({ strokeWidth: Number(e.target.value) })}
+            min={1}
+            max={50}
           />
         </div>
       </div>

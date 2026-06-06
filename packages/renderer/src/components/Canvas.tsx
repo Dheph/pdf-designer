@@ -5,6 +5,8 @@ import { useEditorStore } from '../store/editor-store';
 import { TextNode } from './elements/TextNode';
 import { RectNode } from './elements/RectNode';
 import { Grid } from './Grid';
+import { ImageNode } from './elements/ImageNode';
+import { LineNode } from './elements/LineNode';
 
 /**
  * Main canvas component with zoom, pan, element rendering, selection, and transformation.
@@ -83,6 +85,24 @@ export function Canvas() {
       case 'rect':
         return (
           <RectNode
+            key={element.id}
+            element={element}
+            isSelected={isSelected}
+            onSelect={(id, multi) => selectElement(id, multi)}
+          />
+        );
+      case 'image':
+        return (
+          <ImageNode
+            key={element.id}
+            element={element}
+            isSelected={isSelected}
+            onSelect={(id, multi) => selectElement(id, multi)}
+          />
+        );
+      case 'line':
+        return (
+          <LineNode
             key={element.id}
             element={element}
             isSelected={isSelected}
