@@ -1,0 +1,173 @@
+import * as vscode from 'vscode';
+import type { WebviewMessage, PdfTemplate } from '@pdf-designer/core';
+import { deserializeTemplate, serializeTemplate, generatePdfLibCode } from '@pdf-designer/adapter-pdf-lib';
+import { getWebviewContent } from './html';
+
+/**
+ * Manages the PDF Designer webview panel.
+ */
+export class PdfDesignerPanel {
+  public static currentPanel: PdfDesignerPanel | undefined;
+  private static readonly viewType = 'pdfDesigner';
+
+  private readonly _panel: vscode.WebviewPanel;
+  private readonly _context: vscode.ExtensionContext;
+  private _templateUri: vscode.Uri;
+  private _disposables: vscode.Disposable[] = [];
+  private _saveTimeout: ReturnType<typeof setTimeout> | undefined;
+
+  private constructor(
+    panel: vscode.WebviewPanel,
+    context: vscode.ExtensionContext,
+    templateUri: vscode.Uri,
+  ) {
+    this._panel = panel;
+    this._context = context;
+    this._templateUri = templateUri;
+
+    // Set initial HTML
+    this._panel.webview.html = getWebviewContent(this._panel.webview, context.extensionUri);
+
+    // Handle messages from the webview
+    this._panel.webview.onDidReceiveMessage(
+      (message: WebviewMessage) => this._handleMessage(message),
+      null,
+      this._disposables,
+    );
+
+    // Handle panel disposal
+    this._panel.onDidDispose(() => this.dispose(), null, this._disposables);
+
+    // Load the template
+    this._loadTemplate();
+  }
+
+  /**
+   * Create or reveal the PDF Designer panel.
+   */
+  public static createOrShow(context: vscode.ExtensionContext, templateUri: vscode.Uri) {
+    const column = vscode.window.activeTextEditor
+      ? vscode.ViewColumn.Beside
+      : vscode.ViewColumn.One;
+
+    // If panel already exists, reveal it
+    if (PdfDesignerPanel.currentPanel) {
+      PdfDesignerPanel.currentPanel._templateUri = templateUri;
+      PdfDesignerPanel.currentPanel._panel.reveal(column);
+      PdfDesignerPanel.currentPanel._loadTemplate();
+      return;
+    }
+
+    // Create new panel
+    const panel = vscode.window.createWebviewPanel(
+      PdfDesignerPanel.viewType,
+      'PDF Designer',
+      column,
+      {
+        enableScripts: true,
+        retainContextWhenHidden: true,
+        localResourceRoots: [
+          vscode.Uri.joinPath(context.extensionUri, 'dist'),
+          vscode.Uri.joinPath(context.extensionUri, 'media'),
+        ],
+      },
+    );
+
+    PdfDesignerPanel.currentPanel = new PdfDesignerPanel(panel, context, templateUri);
+  }
+
+  private async _loadTemplate() {
+    try {
+      const content = await vscode.workspace.fs.readFile(this._templateUri);
+      const template = deserializeTemplate(Buffer.from(content).toString('utf8'));
+
+      // Try to load preview data
+      const previewUri = vscode.Uri.file(
+        this._templateUri.fsPath.replace('.template.ts', '.preview.json'),
+      );
+      let previewData = {};
+      try {
+        const previewContent = await vscode.workspace.fs.readFile(previewUri);
+        previewData = JSON.parse(Buffer.from(previewContent).toString('utf8'));
+      } catch {
+        // Preview file may not exist
+      }
+
+      this._panel.webview.postMessage({
+        type: 'loadTemplate',
+        payload: template,
+        previewData,
+      });
+    } catch (error) {
+      vscode.window.showErrorMessage(`Failed to load template: ${error}`);
+    }
+  }
+
+  private async _handleMessage(message: WebviewMessage) {
+    switch (message.type) {
+      case 'ready':
+        this._loadTemplate();
+        break;
+
+      case 'templateChanged':
+        this._debouncedSave(message.payload);
+        break;
+
+      case 'requestSave':
+        await this._saveTemplate(
+          extractTemplateFromMessage(message) ?? ({} as PdfTemplate),
+        );
+        break;
+    }
+  }
+
+  private _debouncedSave(template: PdfTemplate) {
+    if (this._saveTimeout) {
+      clearTimeout(this._saveTimeout);
+    }
+    this._saveTimeout = setTimeout(() => {
+      this._saveTemplate(template);
+    }, 1000);
+  }
+
+  private async _saveTemplate(template: PdfTemplate) {
+    try {
+      // Save template file
+      const templateContent = serializeTemplate(template);
+      await vscode.workspace.fs.writeFile(
+        this._templateUri,
+        Buffer.from(templateContent),
+      );
+
+      // Generate pdf-lib code
+      const codeUri = vscode.Uri.file(
+        this._templateUri.fsPath.replace('.template.ts', '.generated.ts'),
+      );
+      const code = generatePdfLibCode(template);
+      await vscode.workspace.fs.writeFile(codeUri, Buffer.from(code));
+    } catch (error) {
+      vscode.window.showErrorMessage(`Failed to save template: ${error}`);
+    }
+  }
+
+  public dispose() {
+    PdfDesignerPanel.currentPanel = undefined;
+
+    if (this._saveTimeout) {
+      clearTimeout(this._saveTimeout);
+    }
+
+    this._panel.dispose();
+
+    while (this._disposables.length) {
+      const d = this._disposables.pop();
+      if (d) d.dispose();
+    }
+  }
+}
+
+// Helper to avoid unused variable (template comes from message)
+function extractTemplateFromMessage(message: WebviewMessage): PdfTemplate | undefined {
+  if (message.type === 'templateChanged') return message.payload;
+  return undefined;
+}

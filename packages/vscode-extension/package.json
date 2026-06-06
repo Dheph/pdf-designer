@@ -1,0 +1,53 @@
+{
+  "name": "pdf-designer",
+  "displayName": "PDF Designer",
+  "description": "Visual PDF template designer — drag-and-drop editor generating pdf-lib code",
+  "version": "0.1.0",
+  "publisher": "pdf-designer-dev",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other", "Visualization"],
+  "keywords": ["pdf", "designer", "template", "pdf-lib", "visual editor"],
+  "activationEvents": [],
+  "main": "./dist/extension.cjs",
+  "contributes": {
+    "commands": [
+      {
+        "command": "pdf-designer.createTemplate",
+        "title": "PDF Designer: Create Template"
+      },
+      {
+        "command": "pdf-designer.openTemplate",
+        "title": "PDF Designer: Open Template"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "when": "resourceExtname == .ts && resourceFilename =~ /\\.template\\.ts$/",
+          "command": "pdf-designer.openTemplate",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "clean": "rm -rf dist",
+    "lint": "eslint src/",
+    "lint:fix": "eslint src/ --fix",
+    "typecheck": "tsc --noEmit",
+    "package": "vsce package --no-dependencies"
+  },
+  "dependencies": {
+    "@pdf-designer/core": "workspace:*",
+    "@pdf-designer/adapter-pdf-lib": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "tsup": "^8.3.0"
+  }
+}
