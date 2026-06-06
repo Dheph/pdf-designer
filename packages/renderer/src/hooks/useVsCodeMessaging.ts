@@ -2,6 +2,8 @@ import { useEffect, useCallback, useRef } from 'react';
 import type { HostMessage, WebviewMessage, PdfTemplate } from '@pdf-designer/core';
 import { useEditorStore } from '../store/editor-store';
 
+let vscodeApi: any = null;
+
 /**
  * Acquire the VSCode API. In standalone mode, returns a mock.
  */
@@ -10,18 +12,24 @@ function getVsCodeApi(): {
   getState: () => unknown;
   setState: (state: unknown) => void;
 } {
+  if (vscodeApi) {
+    return vscodeApi;
+  }
+
   try {
     // @ts-expect-error — acquireVsCodeApi is injected by VSCode
-    return acquireVsCodeApi();
+    vscodeApi = acquireVsCodeApi();
+    return vscodeApi;
   } catch {
     // Standalone mode — mock API
-    return {
+    vscodeApi = {
       postMessage: (msg: WebviewMessage) => {
         console.warn('[Mock VSCode API] postMessage:', msg.type);
       },
       getState: () => null,
       setState: () => {},
     };
+    return vscodeApi;
   }
 }
 
