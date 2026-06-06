@@ -81,8 +81,8 @@ export async function openTemplate(context: vscode.ExtensionContext) {
 
     vscode.window.showInformationMessage(`Successfully imported ${vscode.workspace.asRelativePath(selectedUri)} into PDF Designer.`);
 
-    // Open the visualizer with the new template
-    PdfDesignerPanel.createOrShow(context, templateUri);
+    // Open the visualizer with the new template and pass originalUri
+    PdfDesignerPanel.createOrShow(context, templateUri, selectedUri);
   } catch (error) {
     vscode.window.showErrorMessage(`Failed to parse pdf-lib code: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }

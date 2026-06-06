@@ -98,14 +98,10 @@ function generateElementCode(el: PdfElement, pageHeight: number): string {
 }
 
 /**
- * Generate pdf-lib TypeScript code from an IR template.
+ * Generate just the inner visual code for pdf-lib (pages and elements).
  */
-export function generatePdfLibCode(template: PdfTemplate): string {
-  let code = `import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';\n\n`;
-  code += `export async function generatePdf(data: Record<string, any> = {}) {\n`;
-  code += `  const doc = await PDFDocument.create();\n`;
-  code += `  const font = await doc.embedFont(StandardFonts.Helvetica);\n\n`;
-
+export function generatePdfLibInnerCode(template: PdfTemplate): string {
+  let code = '';
   for (let i = 0; i < template.pages.length; i++) {
     const page = template.pages[i];
     code += `  // Page ${i + 1}\n`;
@@ -119,6 +115,21 @@ export function generatePdfLibCode(template: PdfTemplate): string {
 
     code += '\n';
   }
+  return code;
+}
+
+/**
+ * Generate full pdf-lib TypeScript code from an IR template.
+ */
+export function generatePdfLibCode(template: PdfTemplate): string {
+  let code = `import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';\n\n`;
+  code += `export async function generatePdf(data: Record<string, any> = {}) {\n`;
+  code += `  const doc = await PDFDocument.create();\n`;
+  code += `  const font = await doc.embedFont(StandardFonts.Helvetica);\n\n`;
+
+  code += `  // --- PDF DESIGNER BEGIN ---\n`;
+  code += generatePdfLibInnerCode(template);
+  code += `  // --- PDF DESIGNER END ---\n\n`;
 
   code += `  return doc.save();\n`;
   code += `}\n`;

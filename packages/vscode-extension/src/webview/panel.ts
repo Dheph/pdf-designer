@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import type { WebviewMessage, PdfTemplate } from '@pdf-designer/core';
-import { deserializeTemplate, serializeTemplate, generatePdfLibCode } from '@pdf-designer/adapter-pdf-lib';
+import { deserializeTemplate, serializeTemplate, generatePdfLibCode, generatePdfLibInnerCode } from '@pdf-designer/adapter-pdf-lib';
 import { getWebviewContent } from './html';
 
 /**
@@ -13,6 +13,7 @@ export class PdfDesignerPanel {
   private readonly _panel: vscode.WebviewPanel;
   private readonly _context: vscode.ExtensionContext;
   private _templateUri: vscode.Uri;
+  private _originalUri: vscode.Uri | undefined;
   private _disposables: vscode.Disposable[] = [];
   private _saveTimeout: ReturnType<typeof setTimeout> | undefined;
 
@@ -20,10 +21,12 @@ export class PdfDesignerPanel {
     panel: vscode.WebviewPanel,
     context: vscode.ExtensionContext,
     templateUri: vscode.Uri,
+    originalUri?: vscode.Uri,
   ) {
     this._panel = panel;
     this._context = context;
     this._templateUri = templateUri;
+    this._originalUri = originalUri;
 
     // Set initial HTML
     this._panel.webview.html = getWebviewContent(
@@ -49,7 +52,7 @@ export class PdfDesignerPanel {
   /**
    * Create or reveal the PDF Designer panel.
    */
-  public static createOrShow(context: vscode.ExtensionContext, templateUri: vscode.Uri) {
+  public static createOrShow(context: vscode.ExtensionContext, templateUri: vscode.Uri, originalUri?: vscode.Uri) {
     const column = vscode.window.activeTextEditor
       ? vscode.ViewColumn.Beside
       : vscode.ViewColumn.One;
@@ -57,6 +60,9 @@ export class PdfDesignerPanel {
     // If panel already exists, reveal it
     if (PdfDesignerPanel.currentPanel) {
       PdfDesignerPanel.currentPanel._templateUri = templateUri;
+      if (originalUri) {
+        PdfDesignerPanel.currentPanel._originalUri = originalUri;
+      }
       PdfDesignerPanel.currentPanel._panel.reveal(column);
       PdfDesignerPanel.currentPanel._loadTemplate();
       return;
@@ -77,7 +83,7 @@ export class PdfDesignerPanel {
       },
     );
 
-    PdfDesignerPanel.currentPanel = new PdfDesignerPanel(panel, context, templateUri);
+    PdfDesignerPanel.currentPanel = new PdfDesignerPanel(panel, context, templateUri, originalUri);
   }
 
   private async _loadTemplate() {
@@ -167,13 +173,43 @@ export class PdfDesignerPanel {
 
   private async _generateCode(template: PdfTemplate) {
     try {
-      // Generate pdf-lib code
+      // Generate clean extra base file
       const codeUri = vscode.Uri.file(
         this._templateUri.fsPath.replace('.template.ts', '.generated.ts'),
       );
       const code = generatePdfLibCode(template);
       await vscode.workspace.fs.writeFile(codeUri, Buffer.from(code));
-      vscode.window.showInformationMessage('PDF Code generated successfully!');
+
+      // Attempt to patch original file if we know it
+      if (this._originalUri) {
+        try {
+          const contentBytes = await vscode.workspace.fs.readFile(this._originalUri);
+          const originalCode = Buffer.from(contentBytes).toString('utf8');
+          
+          const markerStart = '// --- PDF DESIGNER BEGIN ---';
+          const markerEnd = '// --- PDF DESIGNER END ---';
+          
+          const startIndex = originalCode.indexOf(markerStart);
+          const endIndex = originalCode.indexOf(markerEnd);
+
+          if (startIndex !== -1 && endIndex !== -1 && endIndex > startIndex) {
+            // Replace the contents between markers
+            const innerCode = generatePdfLibInnerCode(template);
+            const newCode = originalCode.substring(0, startIndex + markerStart.length) + 
+                            '\n' + innerCode + 
+                            '  ' + originalCode.substring(endIndex);
+                            
+            await vscode.workspace.fs.writeFile(this._originalUri, Buffer.from(newCode));
+            vscode.window.showInformationMessage('Original file updated and generated code saved!');
+          } else {
+            vscode.window.showWarningMessage('PDF Code generated to .generated.ts, but could not update original file. Add // --- PDF DESIGNER BEGIN --- and // --- PDF DESIGNER END --- to your original file to enable automatic updates.');
+          }
+        } catch (e) {
+          vscode.window.showWarningMessage('PDF Code generated to .generated.ts, but failed to read original file.');
+        }
+      } else {
+        vscode.window.showInformationMessage('PDF Code generated successfully to .generated.ts!');
+      }
     } catch (error) {
       vscode.window.showErrorMessage(`Failed to generate code: ${error}`);
     }
