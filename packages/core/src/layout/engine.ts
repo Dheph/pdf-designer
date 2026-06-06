@@ -1,4 +1,4 @@
-import type { PdfTemplate, PdfPage, PdfElement, StackElement, GridElement } from '../types/template';
+import type { PdfTemplate, PdfPage, PdfElement, StackElement } from '../types/template';
 
 interface BoxMetrics {
   x: number;
@@ -122,38 +122,6 @@ export class LayoutEngine {
 
         // We flatten layout elements into their absolute positioned children for the renderer
         resolved.push(...stackChildren);
-        continue;
-      } else if (boundEl.type === 'grid') {
-        const gridEl = boundEl as GridElement;
-        const gridChildren = this.resolveElements(gridEl.children, data);
-        
-        let currentX = gridEl.x || 0;
-        let currentY = gridEl.y || 0;
-        const cols = gridEl.columns || 1;
-        const containerWidth = (gridEl.width === '100%' || gridEl.width === 'auto' ? (containerMetrics?.width || 595) : gridEl.width) as number;
-        const colWidth = (containerWidth - (cols - 1) * gridEl.gap) / cols;
-        let maxRowHeight = 0;
-
-        for (let i = 0; i < gridChildren.length; i++) {
-          const child = gridChildren[i];
-          const colIndex = i % cols;
-          
-          if (i > 0 && colIndex === 0) {
-            currentX = gridEl.x || 0;
-            currentY += maxRowHeight + gridEl.gap;
-            maxRowHeight = 0;
-          }
-
-          child.x = currentX;
-          child.y = currentY;
-
-          const childHeight = child.height === 'auto' ? 20 : (child.height as number || 20);
-          maxRowHeight = Math.max(maxRowHeight, childHeight);
-
-          currentX += colWidth + gridEl.gap;
-        }
-
-        resolved.push(...gridChildren);
         continue;
       }
 

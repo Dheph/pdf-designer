@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { createTextElement, createRectElement, createImageElement, createLineElement } from '@pdf-designer/core';
+import { createTextElement, createRectElement, createImageElement, createLineElement, createStackElement } from '@pdf-designer/core';
 import { useEditorStore } from '../store/editor-store';
 
 interface ToolbarProps {
@@ -39,6 +39,10 @@ export function Toolbar({ onSave, onGenerate }: ToolbarProps) {
     addElement(createLineElement({ x: 100, y: 100 }));
   };
 
+  const handleAddStack = () => {
+    addElement(createStackElement({ x: 50, y: 50 }));
+  };
+
   const [isSaving, setIsSaving] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
 
@@ -73,6 +77,10 @@ export function Toolbar({ onSave, onGenerate }: ToolbarProps) {
         <button className="toolbar-btn" onClick={handleAddLine} title="Add Line (L)">
           <span className="toolbar-icon">╱</span>
           Line
+        </button>
+        <button className="toolbar-btn" onClick={handleAddStack} title="Add Stack (S)">
+          <span className="toolbar-icon">≡</span>
+          Stack
         </button>
       </div>
 

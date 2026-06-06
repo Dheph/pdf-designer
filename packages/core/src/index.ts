@@ -9,7 +9,6 @@ export type {
   LineElement,
   ImageElement,
   StackElement,
-  GridElement,
   PageMasters,
   TemplateMetadata,
 } from './types/template';
@@ -23,6 +22,7 @@ export {
   createRectElement,
   createLineElement,
   createImageElement,
+  createStackElement,
   createDefaultPage,
   createEmptyTemplate,
   PAGE_SIZES,

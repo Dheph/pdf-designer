@@ -1,4 +1,4 @@
-import type { PdfElement, TextElement, RectElement, ImageElement, LineElement, StackElement, GridElement } from '@pdf-designer/core';
+import type { PdfElement, TextElement, RectElement, ImageElement, LineElement, StackElement } from '@pdf-designer/core';
 import { useEditorStore } from '../store/editor-store';
 
 /**
@@ -106,7 +106,6 @@ export function Inspector() {
       {element.type === 'image' && <ImageInspector element={element} onUpdate={update} />}
       {element.type === 'line' && <LineInspector element={element} onUpdate={update} />}
       {element.type === 'stack' && <StackInspector element={element} onUpdate={update} />}
-      {element.type === 'grid' && <GridInspector element={element} onUpdate={update} />}
     </div>
   );
 }
@@ -171,65 +170,7 @@ function StackInspector({
   );
 }
 
-function GridInspector({
-  element,
-  onUpdate,
-}: {
-  element: GridElement;
-  onUpdate: (u: Partial<GridElement>) => void;
-}) {
-  return (
-    <>
-      <div className="inspector-section">
-        <div className="inspector-section-title">Layout</div>
-        <div className="inspector-row">
-          <label>Columns</label>
-          <input
-            type="number"
-            value={element.columns ?? 1}
-            onChange={(e) => onUpdate({ columns: Number(e.target.value) })}
-            min={1}
-            max={12}
-          />
-        </div>
-        <div className="inspector-row">
-          <label>Gap</label>
-          <input
-            type="number"
-            value={element.gap ?? 0}
-            onChange={(e) => onUpdate({ gap: Number(e.target.value) })}
-            min={0}
-          />
-        </div>
-        <div className="inspector-row">
-          <label>Width</label>
-          <select
-            value={element.width === '100%' || element.width === 'auto' ? element.width : 'custom'}
-            onChange={(e) => {
-              const val = e.target.value;
-              onUpdate({ width: val === 'custom' ? 100 : (val as '100%' | 'auto') });
-            }}
-          >
-            <option value="auto">Auto</option>
-            <option value="100%">100%</option>
-            <option value="custom">Custom (px)</option>
-          </select>
-        </div>
-        {typeof element.width === 'number' && (
-          <div className="inspector-row">
-            <label>Width (px)</label>
-            <input
-              type="number"
-              value={element.width}
-              onChange={(e) => onUpdate({ width: Number(e.target.value) })}
-              min={1}
-            />
-          </div>
-        )}
-      </div>
-    </>
-  );
-}
+
 
 function TextInspector({
   element,

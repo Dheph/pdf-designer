@@ -5,6 +5,7 @@ import type {
   RectElement,
   LineElement,
   ImageElement,
+  StackElement,
 } from '../types/template';
 import { generateId } from './id';
 
@@ -74,6 +75,19 @@ export function createImageElement(
     width: 100,
     height: 100,
     src: '',
+    ...overrides,
+  };
+}
+
+export function createStackElement(
+  overrides: Partial<StackElement> & { x: number; y: number },
+): StackElement {
+  return {
+    id: generateId(),
+    type: 'stack',
+    direction: 'column',
+    gap: 10,
+    children: [],
     ...overrides,
   };
 }

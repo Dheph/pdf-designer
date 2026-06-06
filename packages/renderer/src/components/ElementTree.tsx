@@ -1,4 +1,5 @@
 import { useEditorStore } from '../store/editor-store';
+import type { PdfElement, StackElement } from '@pdf-designer/core';
 
 /**
  * Element tree / layers panel showing all elements on the current page.
@@ -18,13 +19,15 @@ export function ElementTree() {
     if (el.name) return el.name;
     switch (el.type) {
       case 'text':
-        return el.text.length > 20 ? el.text.slice(0, 20) + '…' : el.text;
+        return el.text.length > 20 ? el.text.slice(0, 20) + '…' : el.text || 'Text';
       case 'rect':
-        return `Rectangle ${Math.round(el.width)}×${Math.round(el.height)}`;
+        return `Rectangle ${Math.round(el.width as number)}×${Math.round(el.height as number)}`;
       case 'line':
         return 'Line';
       case 'image':
         return el.src ? el.src.split('/').pop() ?? 'Image' : 'Image';
+      case 'stack':
+        return 'Stack Layout';
       default:
         return 'Element';
     }
@@ -40,9 +43,59 @@ export function ElementTree() {
         return '⁄';
       case 'image':
         return '🖼';
+      case 'stack':
+        return '≡';
       default:
         return '●';
     }
+  };
+
+  const renderTreeItem = (el: PdfElement, depth: number = 0) => {
+    const isSelected = selectedIds.includes(el.id);
+    const hasChildren = el.type === 'stack' && (el as StackElement).children?.length > 0;
+
+    return (
+      <div key={el.id}>
+        <div
+          className={`element-tree-item ${isSelected ? 'selected' : ''}`}
+          style={{ paddingLeft: `${8 + depth * 16}px` }}
+          onClick={(e) => {
+            e.stopPropagation();
+            selectElement(el.id, e.shiftKey);
+          }}
+        >
+          <span className="element-tree-icon">{getTypeIcon(el.type)}</span>
+          <span className="element-tree-label">{getElementLabel(el)}</span>
+          <div className="element-tree-actions">
+            <button
+              className="element-tree-action"
+              onClick={(e) => {
+                e.stopPropagation();
+                updateElement(el.id, { locked: !el.locked });
+              }}
+              title={el.locked ? 'Unlock' : 'Lock'}
+            >
+              {el.locked ? '🔒' : '🔓'}
+            </button>
+            <button
+              className="element-tree-action"
+              onClick={(e) => {
+                e.stopPropagation();
+                deleteElement(el.id);
+              }}
+              title="Delete"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+        {hasChildren && (
+          <div className="element-tree-children">
+            {(el as StackElement).children.map((child) => renderTreeItem(child, depth + 1))}
+          </div>
+        )}
+      </div>
+    );
   };
 
   return (
@@ -56,41 +109,7 @@ export function ElementTree() {
         {page.elements.length === 0 ? (
           <div className="element-tree-empty">No elements yet. Use the toolbar to add elements.</div>
         ) : (
-          [...page.elements].reverse().map((el) => {
-            const isSelected = selectedIds.includes(el.id);
-            return (
-              <div
-                key={el.id}
-                className={`element-tree-item ${isSelected ? 'selected' : ''}`}
-                onClick={(e) => selectElement(el.id, e.shiftKey)}
-              >
-                <span className="element-tree-icon">{getTypeIcon(el.type)}</span>
-                <span className="element-tree-label">{getElementLabel(el)}</span>
-                <div className="element-tree-actions">
-                  <button
-                    className="element-tree-action"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      updateElement(el.id, { locked: !el.locked });
-                    }}
-                    title={el.locked ? 'Unlock' : 'Lock'}
-                  >
-                    {el.locked ? '🔒' : '🔓'}
-                  </button>
-                  <button
-                    className="element-tree-action"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      deleteElement(el.id);
-                    }}
-                    title="Delete"
-                  >
-                    ✕
-                  </button>
-                </div>
-              </div>
-            );
-          })
+          [...page.elements].reverse().map((el) => renderTreeItem(el))
         )}
       </div>
     </div>

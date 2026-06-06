@@ -143,12 +143,5 @@ export interface StackElement extends BaseElement {
   children: PdfElement[];
 }
 
-export interface GridElement extends BaseElement {
-  type: 'grid';
-  columns: number;
-  gap: number;
-  children: PdfElement[];
-}
-
 /** Union type of all supported elements */
-export type PdfElement = TextElement | RectElement | LineElement | ImageElement | StackElement | GridElement;
+export type PdfElement = TextElement | RectElement | LineElement | ImageElement | StackElement;

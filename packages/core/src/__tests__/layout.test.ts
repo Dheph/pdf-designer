@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { LayoutEngine } from '../layout/engine';
-import type { PdfTemplate, StackElement, GridElement } from '../types/template';
+import type { PdfTemplate, StackElement } from '../types/template';
 
 describe('LayoutEngine', () => {
   it('should evaluate visibleIf conditions', () => {
@@ -77,43 +77,4 @@ describe('LayoutEngine', () => {
     expect(c3.x).toBe(100);
   });
 
-  it('should flow elements in a grid', () => {
-    const template: PdfTemplate = {
-      pages: [{
-        width: 595, height: 842,
-        elements: [
-          {
-            id: 'grid1',
-            type: 'grid',
-            columns: 2,
-            gap: 10,
-            x: 10,
-            y: 10,
-            width: 210, // each col should be (210 - 10) / 2 = 100
-            children: [
-              { id: 'c1', type: 'rect', height: 20, x: 0, y: 0 },
-              { id: 'c2', type: 'rect', height: 30, x: 0, y: 0 },
-              { id: 'c3', type: 'rect', height: 20, x: 0, y: 0 },
-            ]
-          } as GridElement
-        ]
-      }]
-    };
-
-    const resolved = LayoutEngine.resolve(template, {});
-    expect(resolved[0].elements.length).toBe(3);
-    
-    const [c1, c2, c3] = resolved[0].elements;
-    
-    // Row 1
-    expect(c1.x).toBe(10);
-    expect(c1.y).toBe(10);
-    
-    expect(c2.x).toBe(10 + 100 + 10); // 120
-    expect(c2.y).toBe(10);
-    
-    // Row 2
-    expect(c3.x).toBe(10);
-    expect(c3.y).toBe(10 + 30 + 10); // y + maxRowHeight + gap
-  });
 });

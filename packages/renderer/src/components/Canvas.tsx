@@ -8,7 +8,6 @@ import { Grid } from './Grid';
 import { ImageNode } from './elements/ImageNode';
 import { LineNode } from './elements/LineNode';
 import { StackNode } from './elements/StackNode';
-import { GridNode } from './elements/GridNode';
 import type { PdfElement } from '@pdf-designer/core';
 
 /**
@@ -114,16 +113,6 @@ export function Canvas() {
       case 'stack':
         return (
           <StackNode
-            key={element.id}
-            element={element}
-            isSelected={isSelected}
-            onSelect={(id, multi) => selectElement(id, multi)}
-            renderElement={renderElement}
-          />
-        );
-      case 'grid':
-        return (
-          <GridNode
             key={element.id}
             element={element}
             isSelected={isSelected}
