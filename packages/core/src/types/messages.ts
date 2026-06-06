@@ -21,14 +21,17 @@ export type WebviewMessage =
   | {
       type: 'templateChanged';
       payload: PdfTemplate;
+      previewData?: Record<string, unknown>;
     }
   | {
       type: 'requestSave';
       payload: PdfTemplate;
+      previewData?: Record<string, unknown>;
     }
   | {
       type: 'requestGenerate';
       payload: PdfTemplate;
+      previewData?: Record<string, unknown>;
     }
   | {
       type: 'ready';

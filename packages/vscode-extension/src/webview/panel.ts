@@ -114,12 +114,13 @@ export class PdfDesignerPanel {
         break;
 
       case 'templateChanged':
-        this._debouncedSave(message.payload);
+        this._debouncedSave(message.payload, message.previewData);
         break;
 
       case 'requestSave':
         await this._saveTemplate(
           extractTemplateFromMessage(message) ?? ({} as PdfTemplate),
+          message.previewData
         );
         break;
 
@@ -131,16 +132,16 @@ export class PdfDesignerPanel {
     }
   }
 
-  private _debouncedSave(template: PdfTemplate) {
+  private _debouncedSave(template: PdfTemplate, previewData?: Record<string, unknown>) {
     if (this._saveTimeout) {
       clearTimeout(this._saveTimeout);
     }
     this._saveTimeout = setTimeout(() => {
-      this._saveTemplate(template);
+      this._saveTemplate(template, previewData);
     }, 1000);
   }
 
-  private async _saveTemplate(template: PdfTemplate) {
+  private async _saveTemplate(template: PdfTemplate, previewData?: Record<string, unknown>) {
     try {
       // Save template file
       const templateContent = serializeTemplate(template);
@@ -148,6 +149,17 @@ export class PdfDesignerPanel {
         this._templateUri,
         Buffer.from(templateContent),
       );
+
+      // Save preview data file if provided
+      if (previewData) {
+        const previewUri = vscode.Uri.file(
+          this._templateUri.fsPath.replace('.template.ts', '.preview.json'),
+        );
+        await vscode.workspace.fs.writeFile(
+          previewUri,
+          Buffer.from(JSON.stringify(previewData, null, 2)),
+        );
+      }
     } catch (error) {
       vscode.window.showErrorMessage(`Failed to save template: ${error}`);
     }

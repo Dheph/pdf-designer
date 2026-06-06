@@ -71,6 +71,7 @@ export function useVsCodeMessaging() {
         vscodeRef.current.postMessage({
           type: 'templateChanged',
           payload: updatedTemplate,
+          previewData: useEditorStore.getState().previewData,
         });
       }, 1000);
     },
@@ -82,8 +83,10 @@ export function useVsCodeMessaging() {
     sendTemplateUpdate(template);
   }, [template, sendTemplateUpdate]);
 
+  const previewData = useEditorStore((s) => s.previewData);
+
   return {
-    requestSave: () => vscodeRef.current.postMessage({ type: 'requestSave', payload: template }),
-    requestGenerate: () => vscodeRef.current.postMessage({ type: 'requestGenerate', payload: template }),
+    requestSave: () => vscodeRef.current.postMessage({ type: 'requestSave', payload: template, previewData }),
+    requestGenerate: () => vscodeRef.current.postMessage({ type: 'requestGenerate', payload: template, previewData }),
   };
 }
