@@ -1,10 +1,15 @@
 import { createTextElement, createRectElement, createImageElement, createLineElement } from '@pdf-designer/core';
 import { useEditorStore } from '../store/editor-store';
 
+interface ToolbarProps {
+  onSave: () => void;
+  onGenerate: () => void;
+}
+
 /**
  * Top toolbar with element creation, zoom, grid, and undo/redo controls.
  */
-export function Toolbar() {
+export function Toolbar({ onSave, onGenerate }: ToolbarProps) {
   const addElement = useEditorStore((s) => s.addElement);
   const zoom = useEditorStore((s) => s.zoom);
   const setZoom = useEditorStore((s) => s.setZoom);
@@ -120,6 +125,17 @@ export function Toolbar() {
           title="Redo (Ctrl+Y)"
         >
           ↷
+        </button>
+      </div>
+
+      <div style={{ flex: 1 }} />
+
+      <div className="toolbar-group">
+        <button className="toolbar-btn" onClick={onSave} title="Save Template">
+          💾 Save
+        </button>
+        <button className="toolbar-btn primary" onClick={onGenerate} title="Generate PDF Code">
+          ⚙️ Generate
         </button>
       </div>
     </div>

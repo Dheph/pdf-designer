@@ -122,6 +122,12 @@ export class PdfDesignerPanel {
           extractTemplateFromMessage(message) ?? ({} as PdfTemplate),
         );
         break;
+
+      case 'requestGenerate':
+        await this._generateCode(
+          extractTemplateFromMessage(message) ?? ({} as PdfTemplate),
+        );
+        break;
     }
   }
 
@@ -142,15 +148,22 @@ export class PdfDesignerPanel {
         this._templateUri,
         Buffer.from(templateContent),
       );
+    } catch (error) {
+      vscode.window.showErrorMessage(`Failed to save template: ${error}`);
+    }
+  }
 
+  private async _generateCode(template: PdfTemplate) {
+    try {
       // Generate pdf-lib code
       const codeUri = vscode.Uri.file(
         this._templateUri.fsPath.replace('.template.ts', '.generated.ts'),
       );
       const code = generatePdfLibCode(template);
       await vscode.workspace.fs.writeFile(codeUri, Buffer.from(code));
+      vscode.window.showInformationMessage('PDF Code generated successfully!');
     } catch (error) {
-      vscode.window.showErrorMessage(`Failed to save template: ${error}`);
+      vscode.window.showErrorMessage(`Failed to generate code: ${error}`);
     }
   }
 

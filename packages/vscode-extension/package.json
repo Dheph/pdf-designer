@@ -11,7 +11,7 @@
   "categories": ["Other", "Visualization"],
   "keywords": ["pdf", "designer", "template", "pdf-lib", "visual editor"],
   "activationEvents": [],
-  "main": "./dist/extension.cjs",
+  "main": "./dist/extension.js",
   "contributes": {
     "commands": [
       {

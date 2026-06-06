@@ -84,5 +84,6 @@ export function useVsCodeMessaging() {
 
   return {
     requestSave: () => vscodeRef.current.postMessage({ type: 'requestSave' }),
+    requestGenerate: () => vscodeRef.current.postMessage({ type: 'requestGenerate' }),
   };
 }

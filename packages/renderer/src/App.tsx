@@ -20,11 +20,11 @@ import './styles/index.css';
  */
 export function App() {
   useKeyboard();
-  useVsCodeMessaging();
+  const { requestSave, requestGenerate } = useVsCodeMessaging();
 
   return (
     <div className="app">
-      <Toolbar />
+      <Toolbar onSave={requestSave} onGenerate={requestGenerate} />
       <div className="app-body">
         <ElementTree />
         <div className="app-canvas">

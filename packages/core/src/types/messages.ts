@@ -26,5 +26,8 @@ export type WebviewMessage =
       type: 'requestSave';
     }
   | {
+      type: 'requestGenerate';
+    }
+  | {
       type: 'ready';
     };
