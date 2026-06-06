@@ -185,6 +185,12 @@ export class PdfDesignerPanel {
 
 // Helper to avoid unused variable (template comes from message)
 function extractTemplateFromMessage(message: WebviewMessage): PdfTemplate | undefined {
-  if (message.type === 'templateChanged') return message.payload;
+  if (
+    message.type === 'templateChanged' ||
+    message.type === 'requestSave' ||
+    message.type === 'requestGenerate'
+  ) {
+    return message.payload;
+  }
   return undefined;
 }

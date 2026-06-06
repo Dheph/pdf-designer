@@ -24,9 +24,11 @@ export type WebviewMessage =
     }
   | {
       type: 'requestSave';
+      payload: PdfTemplate;
     }
   | {
       type: 'requestGenerate';
+      payload: PdfTemplate;
     }
   | {
       type: 'ready';

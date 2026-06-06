@@ -83,7 +83,7 @@ export function useVsCodeMessaging() {
   }, [template, sendTemplateUpdate]);
 
   return {
-    requestSave: () => vscodeRef.current.postMessage({ type: 'requestSave' }),
-    requestGenerate: () => vscodeRef.current.postMessage({ type: 'requestGenerate' }),
+    requestSave: () => vscodeRef.current.postMessage({ type: 'requestSave', payload: template }),
+    requestGenerate: () => vscodeRef.current.postMessage({ type: 'requestGenerate', payload: template }),
   };
 }

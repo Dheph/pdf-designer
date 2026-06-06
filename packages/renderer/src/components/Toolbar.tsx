@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { createTextElement, createRectElement, createImageElement, createLineElement } from '@pdf-designer/core';
 import { useEditorStore } from '../store/editor-store';
 
@@ -36,6 +37,21 @@ export function Toolbar({ onSave, onGenerate }: ToolbarProps) {
 
   const handleAddLine = () => {
     addElement(createLineElement({ x: 100, y: 100 }));
+  };
+
+  const [isSaving, setIsSaving] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const handleSave = () => {
+    setIsSaving(true);
+    onSave();
+    setTimeout(() => setIsSaving(false), 1000);
+  };
+
+  const handleGenerate = () => {
+    setIsGenerating(true);
+    onGenerate();
+    setTimeout(() => setIsGenerating(false), 1000);
   };
 
   return (
@@ -131,11 +147,11 @@ export function Toolbar({ onSave, onGenerate }: ToolbarProps) {
       <div style={{ flex: 1 }} />
 
       <div className="toolbar-group">
-        <button className="toolbar-btn" onClick={onSave} title="Save Template">
-          💾 Save
+        <button className="toolbar-btn" onClick={handleSave} disabled={isSaving} title="Save Template">
+          {isSaving ? '⏳ Saving...' : '💾 Save'}
         </button>
-        <button className="toolbar-btn primary" onClick={onGenerate} title="Generate PDF Code">
-          ⚙️ Generate
+        <button className="toolbar-btn primary" onClick={handleGenerate} disabled={isGenerating} title="Generate PDF Code">
+          {isGenerating ? '⏳ Generating...' : '⚙️ Generate'}
         </button>
       </div>
     </div>
