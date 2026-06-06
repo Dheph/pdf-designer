@@ -8,6 +8,9 @@ export type {
   RectElement,
   LineElement,
   ImageElement,
+  StackElement,
+  GridElement,
+  PageMasters,
   TemplateMetadata,
 } from './types/template';
 
@@ -27,3 +30,6 @@ export {
 
 // Template
 export { definePdfTemplate } from './template';
+
+// Layout
+export { LayoutEngine } from './layout/engine';

@@ -379,3 +379,56 @@ body {
   background: var(--pd-fg);
   opacity: 0.5;
 }
+
+/* === Data Panel === */
+.sidebar-left {
+  display: flex;
+  flex-direction: column;
+  width: 200px;
+  border-right: 1px solid var(--pd-panel-border);
+  background: var(--pd-panel-bg);
+  flex-shrink: 0;
+}
+.sidebar-left .element-tree {
+  border-right: none;
+  flex: 1;
+}
+
+.data-panel {
+  display: flex;
+  flex-direction: column;
+  height: 200px;
+  border-top: 1px solid var(--pd-panel-border);
+  background: var(--pd-panel-bg);
+}
+
+.data-panel-header {
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--pd-fg);
+  border-bottom: 1px solid var(--pd-panel-border);
+}
+
+.data-panel-textarea {
+  flex: 1;
+  padding: 8px;
+  background: var(--pd-input-bg);
+  color: var(--pd-input-fg);
+  border: none;
+  font-family: monospace;
+  font-size: 11px;
+  resize: none;
+}
+.data-panel-textarea.error {
+  border: 1px solid #ff4444;
+}
+
+.data-panel-error {
+  font-size: 10px;
+  color: #ff4444;
+  padding: 4px 8px;
+  background: rgba(255, 68, 68, 0.1);
+}

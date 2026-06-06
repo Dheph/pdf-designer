@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import type { WebviewMessage, PdfTemplate } from '@pdf-designer/core';
-import { deserializeTemplate, serializeTemplate, generatePdfLibCode, generatePdfLibInnerCode } from '@pdf-designer/adapter-pdf-lib';
+import { deserializeTemplate, serializeTemplate, generatePdfLibCode } from '@pdf-designer/adapter-pdf-lib';
 import { getWebviewContent } from './html';
 
 /**
@@ -180,33 +180,10 @@ export class PdfDesignerPanel {
       const code = generatePdfLibCode(template);
       await vscode.workspace.fs.writeFile(codeUri, Buffer.from(code));
 
-      // Attempt to patch original file if we know it
+      // Attempt to patch original file if we know it (Disabled for Runtime Renderer format)
+      // The old format patched inner lines of code. The new format relies on the .generated.ts completely.
       if (this._originalUri) {
-        try {
-          const contentBytes = await vscode.workspace.fs.readFile(this._originalUri);
-          const originalCode = Buffer.from(contentBytes).toString('utf8');
-          
-          const markerStart = '// --- PDF DESIGNER BEGIN ---';
-          const markerEnd = '// --- PDF DESIGNER END ---';
-          
-          const startIndex = originalCode.indexOf(markerStart);
-          const endIndex = originalCode.indexOf(markerEnd);
-
-          if (startIndex !== -1 && endIndex !== -1 && endIndex > startIndex) {
-            // Replace the contents between markers
-            const innerCode = generatePdfLibInnerCode(template);
-            const newCode = originalCode.substring(0, startIndex + markerStart.length) + 
-                            '\n' + innerCode + 
-                            '  ' + originalCode.substring(endIndex);
-                            
-            await vscode.workspace.fs.writeFile(this._originalUri, Buffer.from(newCode));
-            vscode.window.showInformationMessage('Original file updated and generated code saved!');
-          } else {
-            vscode.window.showWarningMessage('PDF Code generated to .generated.ts, but could not update original file. Add // --- PDF DESIGNER BEGIN --- and // --- PDF DESIGNER END --- to your original file to enable automatic updates.');
-          }
-        } catch (e) {
-          vscode.window.showWarningMessage('PDF Code generated to .generated.ts, but failed to read original file.');
-        }
+        vscode.window.showInformationMessage('PDF runtime template generated successfully to .generated.ts. Use this to render the PDF!');
       } else {
         vscode.window.showInformationMessage('PDF Code generated successfully to .generated.ts!');
       }

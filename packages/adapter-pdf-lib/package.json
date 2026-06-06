@@ -13,7 +13,9 @@
       "require": "./dist/index.cjs"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsup --clean",
     "dev": "tsup --watch",
@@ -25,7 +27,8 @@
     "test:watch": "vitest watch"
   },
   "dependencies": {
-    "@pdf-designer/core": "workspace:*"
+    "@pdf-designer/core": "workspace:*",
+    "pdf-lib": "^1.17.1"
   },
   "devDependencies": {
     "tsup": "^8.3.0",

@@ -8,8 +8,26 @@
 // --- Template ---
 
 export interface PdfTemplate {
+  /** Master templates for different page positions */
+  pageMasters?: PageMasters;
+  /** Explicit pages (for static templates) */
   pages: PdfPage[];
   metadata?: TemplateMetadata;
+}
+
+export interface PageMasters {
+  firstPage?: PageTemplate;
+  defaultPage: PageTemplate;
+  lastPage?: PageTemplate;
+}
+
+export interface PageTemplate {
+  width: number;
+  height: number;
+  /** Elements representing headers/footers/backgrounds */
+  elements: PdfElement[];
+  /** Margin for the dynamic body content: [top, right, bottom, left] */
+  margins: [number, number, number, number];
 }
 
 export interface TemplateMetadata {
@@ -38,10 +56,20 @@ export interface BaseElement {
   id: string;
   /** Element type discriminator */
   type: string;
-  /** X position from left edge (points) */
-  x: number;
-  /** Y position from top edge (points) */
-  y: number;
+  /** X position from left edge (points). Optional if inside layout container */
+  x?: number;
+  /** Y position from top edge (points). Optional if inside layout container */
+  y?: number;
+  /** Element width. Optional if inside layout container */
+  width?: number | '100%' | 'auto';
+  /** Element height. Optional if inside layout container */
+  height?: number | 'auto';
+  
+  // --- Dynamic Properties ---
+  /** Expression to evaluate visibility (e.g. "data.showLogo") */
+  visibleIf?: string;
+  /** Expression to iterate over array (e.g. "item in data.items") */
+  repeatFor?: string;
   /** Rotation in degrees (0-360) */
   rotation?: number;
   /** Opacity: 0.0 (transparent) to 1.0 (opaque) */
@@ -102,9 +130,25 @@ export interface ImageElement extends BaseElement {
   width: number;
   /** Display height in points */
   height: number;
-  /** Image source: relative path or URL */
+  /** Image source: relative path, URL, or bound expression */
   src: string;
 }
 
+// --- Layout Elements ---
+
+export interface StackElement extends BaseElement {
+  type: 'stack';
+  direction: 'row' | 'column';
+  gap: number;
+  children: PdfElement[];
+}
+
+export interface GridElement extends BaseElement {
+  type: 'grid';
+  columns: number;
+  gap: number;
+  children: PdfElement[];
+}
+
 /** Union type of all supported elements */
-export type PdfElement = TextElement | RectElement | LineElement | ImageElement;
+export type PdfElement = TextElement | RectElement | LineElement | ImageElement | StackElement | GridElement;

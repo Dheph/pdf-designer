@@ -7,6 +7,9 @@ import { RectNode } from './elements/RectNode';
 import { Grid } from './Grid';
 import { ImageNode } from './elements/ImageNode';
 import { LineNode } from './elements/LineNode';
+import { StackNode } from './elements/StackNode';
+import { GridNode } from './elements/GridNode';
+import type { PdfElement } from '@pdf-designer/core';
 
 /**
  * Main canvas component with zoom, pan, element rendering, selection, and transformation.
@@ -68,8 +71,7 @@ export function Canvas() {
     [zoom, setZoom],
   );
 
-  // Render elements by type
-  const renderElement = (element: typeof page.elements[number]) => {
+  const renderElement = (element: PdfElement) => {
     const isSelected = selectedIds.includes(element.id);
 
     switch (element.type) {
@@ -107,6 +109,26 @@ export function Canvas() {
             element={element}
             isSelected={isSelected}
             onSelect={(id, multi) => selectElement(id, multi)}
+          />
+        );
+      case 'stack':
+        return (
+          <StackNode
+            key={element.id}
+            element={element}
+            isSelected={isSelected}
+            onSelect={(id, multi) => selectElement(id, multi)}
+            renderElement={renderElement}
+          />
+        );
+      case 'grid':
+        return (
+          <GridNode
+            key={element.id}
+            element={element}
+            isSelected={isSelected}
+            onSelect={(id, multi) => selectElement(id, multi)}
+            renderElement={renderElement}
           />
         );
       default:

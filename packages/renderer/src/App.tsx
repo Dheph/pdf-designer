@@ -2,6 +2,7 @@ import { Toolbar } from './components/Toolbar';
 import { Canvas } from './components/Canvas';
 import { Inspector } from './components/Inspector';
 import { ElementTree } from './components/ElementTree';
+import { DataPanel } from './components/DataPanel';
 import { useKeyboard } from './hooks/useKeyboard';
 import { useVsCodeMessaging } from './hooks/useVsCodeMessaging';
 import './styles/index.css';
@@ -26,7 +27,10 @@ export function App() {
     <div className="app">
       <Toolbar onSave={requestSave} onGenerate={requestGenerate} />
       <div className="app-body">
-        <ElementTree />
+        <div className="sidebar-left">
+          <ElementTree />
+          <DataPanel />
+        </div>
         <div className="app-canvas">
           <Canvas />
         </div>

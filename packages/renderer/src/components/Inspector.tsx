@@ -1,4 +1,4 @@
-import type { PdfElement, TextElement, RectElement, ImageElement, LineElement } from '@pdf-designer/core';
+import type { PdfElement, TextElement, RectElement, ImageElement, LineElement, StackElement, GridElement } from '@pdf-designer/core';
 import { useEditorStore } from '../store/editor-store';
 
 /**
@@ -77,12 +77,157 @@ export function Inspector() {
         </div>
       </div>
 
+      {/* Data Binding Properties (Common to all elements) */}
+      <div className="inspector-section">
+        <div className="inspector-section-title">Data Binding</div>
+        <div className="inspector-row">
+          <label title="Expression to determine if element is visible (e.g. data.showLogo)">Visible If</label>
+          <input
+            type="text"
+            placeholder="data.showLogo"
+            value={element.visibleIf || ''}
+            onChange={(e) => update({ visibleIf: e.target.value || undefined })}
+          />
+        </div>
+        <div className="inspector-row">
+          <label title="Repeat element for each item in array (e.g. item in data.items)">Repeat For</label>
+          <input
+            type="text"
+            placeholder="item in data.items"
+            value={element.repeatFor || ''}
+            onChange={(e) => update({ repeatFor: e.target.value || undefined })}
+          />
+        </div>
+      </div>
+
       {/* Type-specific properties */}
       {element.type === 'text' && <TextInspector element={element} onUpdate={update} />}
       {element.type === 'rect' && <RectInspector element={element} onUpdate={update} />}
       {element.type === 'image' && <ImageInspector element={element} onUpdate={update} />}
       {element.type === 'line' && <LineInspector element={element} onUpdate={update} />}
+      {element.type === 'stack' && <StackInspector element={element} onUpdate={update} />}
+      {element.type === 'grid' && <GridInspector element={element} onUpdate={update} />}
     </div>
+  );
+}
+
+function StackInspector({
+  element,
+  onUpdate,
+}: {
+  element: StackElement;
+  onUpdate: (u: Partial<StackElement>) => void;
+}) {
+  return (
+    <>
+      <div className="inspector-section">
+        <div className="inspector-section-title">Layout</div>
+        <div className="inspector-row">
+          <label>Direction</label>
+          <select
+            value={element.direction || 'column'}
+            onChange={(e) => onUpdate({ direction: e.target.value as 'row' | 'column' })}
+          >
+            <option value="column">Vertical (Column)</option>
+            <option value="row">Horizontal (Row)</option>
+          </select>
+        </div>
+        <div className="inspector-row">
+          <label>Gap</label>
+          <input
+            type="number"
+            value={element.gap ?? 0}
+            onChange={(e) => onUpdate({ gap: Number(e.target.value) })}
+            min={0}
+          />
+        </div>
+        <div className="inspector-row">
+          <label>Width</label>
+          <select
+            value={element.width === '100%' || element.width === 'auto' ? element.width : 'custom'}
+            onChange={(e) => {
+              const val = e.target.value;
+              onUpdate({ width: val === 'custom' ? 100 : (val as '100%' | 'auto') });
+            }}
+          >
+            <option value="auto">Auto</option>
+            <option value="100%">100%</option>
+            <option value="custom">Custom (px)</option>
+          </select>
+        </div>
+        {typeof element.width === 'number' && (
+          <div className="inspector-row">
+            <label>Width (px)</label>
+            <input
+              type="number"
+              value={element.width}
+              onChange={(e) => onUpdate({ width: Number(e.target.value) })}
+              min={1}
+            />
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+function GridInspector({
+  element,
+  onUpdate,
+}: {
+  element: GridElement;
+  onUpdate: (u: Partial<GridElement>) => void;
+}) {
+  return (
+    <>
+      <div className="inspector-section">
+        <div className="inspector-section-title">Layout</div>
+        <div className="inspector-row">
+          <label>Columns</label>
+          <input
+            type="number"
+            value={element.columns ?? 1}
+            onChange={(e) => onUpdate({ columns: Number(e.target.value) })}
+            min={1}
+            max={12}
+          />
+        </div>
+        <div className="inspector-row">
+          <label>Gap</label>
+          <input
+            type="number"
+            value={element.gap ?? 0}
+            onChange={(e) => onUpdate({ gap: Number(e.target.value) })}
+            min={0}
+          />
+        </div>
+        <div className="inspector-row">
+          <label>Width</label>
+          <select
+            value={element.width === '100%' || element.width === 'auto' ? element.width : 'custom'}
+            onChange={(e) => {
+              const val = e.target.value;
+              onUpdate({ width: val === 'custom' ? 100 : (val as '100%' | 'auto') });
+            }}
+          >
+            <option value="auto">Auto</option>
+            <option value="100%">100%</option>
+            <option value="custom">Custom (px)</option>
+          </select>
+        </div>
+        {typeof element.width === 'number' && (
+          <div className="inspector-row">
+            <label>Width (px)</label>
+            <input
+              type="number"
+              value={element.width}
+              onChange={(e) => onUpdate({ width: Number(e.target.value) })}
+              min={1}
+            />
+          </div>
+        )}
+      </div>
+    </>
   );
 }
 
